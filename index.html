@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مختبر الدرع الرقمي - أ. ابتسام الرواس</title>
+    <style>
+        :root {
+            --primary: #1a237e;
+            --secondary: #4a148c;
+            --accent: #00e5ff;
+            --danger: #d32f2f;
+            --success: #388e3c;
+            --bg: #f5f6fa;
+            --card-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            --hover-shadow: 0 15px 30px rgba(26, 35, 126, 0.2);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px) rotate(-1deg); }
+            75% { transform: translateX(5px) rotate(1deg); }
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 229, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0); }
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+            color: #2d3436;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 50px 20px;
+            text-align: center;
+            border-bottom: 5px solid var(--accent);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: -40px auto 50px;
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-title {
+            color: var(--secondary);
+            border-right: 6px solid var(--accent);
+            padding-right: 15px;
+            margin-top: 40px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .intro-card {
+            background: #e3f2fd;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            border-right: 10px solid var(--primary);
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .interactive-card {
+            background: white;
+            border: 1px solid #edf2f7;
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.8s ease-out both;
+        }
+
+        .interactive-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: var(--hover-shadow);
+            border-color: var(--accent);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .card-title {
+            font-weight: 800;
+            color: var(--primary);
+            margin: 10px 0;
+            font-size: 1.2rem;
+        }
+
+        .threat-box {
+            background: #fff5f5;
+            border: 2px dashed var(--danger);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 40px 0;
+        }
+
+        .threat-item {
+            background: white;
+            padding: 15px 25px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border-right: 6px solid var(--danger);
+            display: flex;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+
+        /* تنسيقات نشاط 6 المطور */
+        .activity-6-container {
+            background: #f8fafc;
+            border-radius: 25px;
+            padding: 40px;
+            margin: 40px 0;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .drag-items-area {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .draggable-risk {
+            background: var(--danger);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            cursor: grab;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(211, 47, 47, 0.3);
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .draggable-risk:active { cursor: grabbing; }
+        .draggable-risk.dragging { opacity: 0.5; transform: scale(0.9); }
+
+        .simulation-map {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            padding: 40px;
+        }
+
+        .cloud-target {
+            width: 250px;
+            height: 180px;
+            background: white;
+            border: 3px dashed #cbd5e1;
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cloud-target.drag-over {
+            background: #fee2e2;
+            border-color: var(--danger);
+            transform: scale(1.05);
+        }
+
+        .cloud-target.attacked {
+            animation: shake 0.4s infinite;
+            border-color: var(--danger);
+            background: #fff1f2;
+        }
+
+        .cloud-icon { font-size: 5rem; margin-bottom: 10px; transition: transform 0.3s; }
+
+        .attacker-visual {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.1));
+        }
+
+        .risk-counter {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #64748b;
+            margin-top: 15px;
+        }
+
+        /* قسم الأسئلة التحليلية المضافة لنشاط 6 */
+        .analysis-section {
+            margin-top: 40px;
+            text-align: right;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .analysis-item {
+            border-bottom: 1px solid #f1f5f9;
+            padding: 15px 0;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .analysis-item:hover { background: #f8fafc; }
+
+        .analysis-q {
+            font-weight: bold;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .analysis-a {
+            margin-top: 10px;
+            color: #475569;
+            font-size: 0.95rem;
+            display: none;
+            padding-right: 30px;
+            border-right: 3px solid var(--accent);
+            line-height: 1.6;
+        }
+
+        .quiz-container {
+            background: #f8fafc;
+            padding: 30px;
+            border-radius: 20px;
+            margin: 30px 0;
+            border: 1px solid #e2e8f0;
+        }
+
+        .question-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #edf2f7;
+        }
+
+        button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover { background: var(--primary); transform: translateY(-2px); }
+
+        .feedback { margin-top: 15px; padding: 15px; border-radius: 10px; display: none; }
+        .correct { background-color: #d1fae5; color: #065f46; border: 1px solid #10b981; display: block; }
+        .incorrect { background-color: #fee2e2; color: #991b1b; border: 1px solid #ef4444; display: block; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: white;
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+            z-index: 1000;
+            width: 85%;
+            max-width: 550px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal.active { display: block; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 10, 40, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+        }
+
+        .score-display {
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-align: center;
+            color: var(--primary);
+            margin: 30px 0;
+            padding: 20px;
+            background: #eef2ff;
+            border-radius: 15px;
+        }
+
+        .tag-gifted { background: #fbbf24; color: #78350f; padding: 4px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 900; }
+        .tag-support { background: #fecaca; color: #991b1b; padding: 4px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 900; }
+
+        .pulse-btn { animation: pulseGlow 2s infinite; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>مدرسة خولة بنت حكيم 🏛️</h1>
+    <h2 style="font-size: 2.2rem; margin-top: 10px;">مختبر الدرع الرقمي: أمن الحوسبة السحابية</h2>
+    <p>بإشراف المعلمة المتميزة: ابتسام الرواس</p>
+</header>
+
+<div class="container">
+    
+    <!-- التمهيد المبتكر -->
+    <section class="intro-card">
+        <h2 style="margin-top:0">🎭 تمثيل أدوار: مهمة "خبيرات الأمن"</h2>
+        <p>مرحباً بكنّ يا بطلات مدرسة خولة بنت حكيم. تخيلن أنكنّ الآن ضمن **فريق الدفاع السيبراني**. لقد تم رصد نشاط مشبوه يحاول الوصول لبياناتنا! مهمتنا تفعيل "الدرع الرقمي" فوراً. هل أنتنّ جاهزات لهذه المهمة الوطنية؟</p>
+        <button class="pulse-btn" onclick="activateShield()">تفعيل بروتوكول الحماية 🛡️</button>
+    </section>
+
+    <!-- عناصر الأمن -->
+    <section>
+        <h2 class="section-title">🛡️ أولاً: عناصر أمن الحوسبة السحابية</h2>
+        <p style="color: #64748b; font-weight: 500;">استكشفي أسلحة الدفاع الأربعة (من كتابك ص 107) بالنقر على كل بطاقة:</p>
+        <div class="card-grid">
+            <div class="interactive-card" onclick="showInfo('إدارة الهوية', 'هي حارس البوابة؛ عملية إدارة تسجيل دخول المستخدم إلى السحابة والتحقق الدقيق من صحة هويته لمنع المتسللين.')">
+                <div class="card-icon">🔑</div>
+                <div class="card-title">إدارة الهوية</div>
+                <small style="color: #94a3b8;">اضغطي للتفاصيل</small>
+            </div>
+            <div class="interactive-card" onclick="showInfo('حماية الخصوصية', 'ميثاق الأمان؛ توفير مزود الخدمة للسياسات والإجراءات القانونية المناسبة لحفظ حقوقكِ الشخصية عند التعامل مع بياناتكِ.')">
+                <div class="card-icon">📑</div>
+                <div class="card-title">حماية الخصوصية</div>
+                <small style="color: #94a3b8;">اضغطي للتفاصيل</small>
+            </div>
+            <div class="interactive-card" onclick="showInfo('حماية البيانات', 'الحصن المنيع؛ تقييد الوصول إلى معلوماتكِ لغير المصرح لهم، سواء من قبل المزود أو المستخدم، لضمان سريتها.')">
+                <div class="card-icon">🔒</div>
+                <div class="card-title">حماية البيانات</div>
+                <small style="color: #94a3b8;">اضغطي للتفاصيل</small>
+            </div>
+            <div class="interactive-card" onclick="showInfo('أمن التطبيقات', 'البرمجيات القوية؛ رفع مستوى الدفاع عند تطوير التطبيقات من قبل المبرمجين لسد أي ثغرة قد تؤدي لاختراق السحابة.')">
+                <div class="card-icon">💻</div>
+                <div class="card-title">أمن التطبيقات</div>
+                <small style="color: #94a3b8;">اضغطي للتفاصيل</small>
+            </div>
+        </div>
+        
+        <div class="quiz-container">
+            <p><strong>❓ تحدي سريع:</strong> من هو المسؤول الأول عن "سد ثغرات البرمجيات" في أمن التطبيقات؟</p>
+            <button onclick="checkFormative(1, 'المبرمجين')">المبرمجين المحترفين</button>
+            <button onclick="checkFormative(1, 'المستخدمين')">المستخدمين العاديين</button>
+            <div id="formative-fb-1" class="feedback"></div>
+        </div>
+    </section>
+
+    <!-- التهديدات -->
+    <section class="threat-box">
+        <h2 class="section-title" style="border-right-color: var(--danger);">⚠️ ثانياً: تهديدات أمن الحوسبة السحابية</h2>
+        <p>كوني حذرة! هذه هي الأخطار التي يحاول درعنا صدها (ص 108):</p>
+        <div class="threat-item">
+            <strong style="margin-left: 10px; color: var(--danger);">🚫 فقدان البيانات:</strong> نتيجة اختراق أو خطأ فني، مما يسبب خسائر قانونية ومالية جسيمة.
+        </div>
+        <div class="threat-item">
+            <strong style="margin-left: 10px; color: var(--danger);">📉 حجب الخدمة (DoS):</strong> هجمات من أجهزة "زومبي" مصابة لتعطيل وصولكِ لخدماتكِ السحابية.
+        </div>
+        <div class="threat-item">
+            <strong style="margin-left: 10px; color: var(--danger);">🕵️ أخطار الموظفين:</strong> عندما يستغل شخص من داخل الشركة صلاحياته لتسريب أسرار المستخدمين.
+        </div>
+        <div class="threat-item">
+            <strong style="margin-left: 10px; color: var(--danger);">🔓 تطبيقات غير آمنة:</strong> استغلال واجهات الـ (APIs) الضعيفة للوصول لبياناتكِ وتخريبها.
+        </div>
+    </section>
+
+    <!-- نشاط 6 المطور: محاكاة مخاطر الحوسبة السحابية والأسئلة التحليلية -->
+    <section>
+        <h2 class="section-title">📊 نشاط 6: محاكاة مخاطر الحوسبة (لعبة السحب وتحقيقات الخبيرة)</h2>
+        <div class="activity-6-container">
+            <p style="margin-bottom: 25px; font-weight: 500; color: #475569;">قومي بسحب "نتائج الهجوم" من الأعلى وإسقاطها على "حساب المستفيد" لمشاهدة تأثير الاختراق (ص 109):</p>
+            
+            <div class="drag-items-area" id="risk-items">
+                <div class="draggable-risk" draggable="true" data-risk="فقدان">فقدان 📉</div>
+                <div class="draggable-risk" draggable="true" data-risk="تخريب">تخريب ⚒️</div>
+                <div class="draggable-risk" draggable="true" data-risk="حذف">حذف 🗑️</div>
+                <div class="draggable-risk" draggable="true" data-risk="تلف">تلف ⚠️</div>
+                <div class="draggable-risk" draggable="true" data-risk="تدمير">تدمير 🔥</div>
+            </div>
+
+            <div class="simulation-map">
+                <div class="attacker-visual">🕵️‍♂️ <small style="font-size: 1rem; display: block; color: var(--danger); font-weight: bold;">المخترق</small></div>
+                
+                <div class="cloud-target" id="drop-target">
+                    <div class="cloud-icon" id="cloud-emoji">👤</div>
+                    <div style="font-weight: bold; color: var(--primary);">حساب المستفيد</div>
+                    <div id="drop-feedback" style="font-size: 0.8rem; color: #64748b; margin-top: 5px;">(أسقطي المخاطر هنا)</div>
+                </div>
+
+                <div class="risk-counter" id="risk-status">المخاطر المطبقة: 0 / 5</div>
+            </div>
+
+            <!-- قسم الأسئلة التحليلية المضافة للإجابة على تساؤلات الأستاذة ابتسام -->
+            <div class="analysis-section">
+                <h3 style="color: var(--primary); text-align: center; margin-bottom: 20px;">🕵️‍♀️ تحقيقات الخبيرة السيبرانية (تحليل النشاط)</h3>
+                <p style="text-align: center; color: #64748b; margin-bottom: 15px;">انقري على السؤال لتظهري الإجابة النموذجية:</p>
+                
+                <div class="analysis-item" onclick="toggleAnalysis(1)">
+                    <div class="analysis-q">❓ هل يمكن اختراق السحابة؟ ولماذا؟</div>
+                    <div class="analysis-a" id="ans-1">نعم، بالرغم من التدابير الأمنية، إلا أن الاختراق ممكن؛ وذلك لوجود تهديدات أمنية يواجهها كل من المستخدم ومزود الخدمة، مثل هجمات حجب الخدمة (DoS)، واستغلال الثغرات في التطبيقات غير الآمنة، أو حتى أخطاء موظفي الخدمة أنفسهم.</div>
+                </div>
+
+                <div class="analysis-item" onclick="toggleAnalysis(2)">
+                    <div class="analysis-q">❓ ما المخاطر التي سيتعرض لها المستخدم إذا تم اختراق السحابة؟</div>
+                    <div class="analysis-a" id="ans-2">يتعرض المستخدم لخمسة مخاطر أساسية كما رأينا في المحاكاة (ص 109): فقدان البيانات، تخريبها، حذفها، تلفها، أو تدميرها بشكل كامل. كما يؤدي ذلك إلى تبعات مالية وقانونية وخيمة للأفراد والشركات.</div>
+                </div>
+
+                <div class="analysis-item" onclick="toggleAnalysis(3)">
+                    <div class="analysis-q">❓ ما التدابير الأمنية التي تتخذها الشركة المزودة لخدمة حماية المستخدمين؟</div>
+                    <div class="analysis-a" id="ans-3">تتخذ الشركات 4 تدابير أساسية (ص 107):<br>1. <b>إدارة الهوية:</b> للتحقق من صحة هوية المستخدم.<br>2. <b>حماية الخصوصية:</b> بتوفير السياسات التي تحفظ حقوق المستخدم.<br>3. <b>حماية البيانات:</b> بتقييد الوصول لغير المصرح لهم.<br>4. <b>أمن التطبيقات:</b> برفع مستوى الحماية عند تطوير البرمجيات.</div>
+                </div>
+
+                <div class="analysis-item" onclick="toggleAnalysis(4)">
+                    <div class="analysis-q">❓ ما التدابير الأمنية التي يجب عليكِ اتباعها كمستخدمة لحماية بياناتكِ؟</div>
+                    <div class="analysis-a" id="ans-4">يجب عليكِ:<br>1. استخدام كلمات مرور قوية ومعقدة وتفعيل التحقق بخطوتين (إدارة الهوية).<br>2. تقييد الوصول لبياناتكِ وعدم مشاركتها مع الغرباء (حماية البيانات).<br>3. عدم استخدام تطبيقات مشبوهة أو غير آمنة.<br>4. قراءة سياسات الخصوصية جيداً قبل الاستخدام.</div>
+                </div>
+            </div>
+
+            <div id="act6-final-fb" class="feedback"></div>
+            <button onclick="resetActivity6()" style="background: #64748b; margin-top: 20px;">إعادة تعيين النشاط 🔄</button>
+        </div>
+    </section>
+
+    <!-- التقييم الختامي -->
+    <section>
+        <h2 class="section-title">📝 التقييم الشامل (15 سؤال)</h2>
+        <div id="final-quiz"></div>
+        <button onclick="submitFinalQuiz()" id="submit-btn" style="width: 100%; padding: 20px; font-size: 1.2rem; background: var(--primary);">استخراج تقرير الأمان النهائي</button>
+        <div id="final-score-area" class="score-display hidden"></div>
+    </section>
+
+    <!-- ركن التميز -->
+    <section style="margin-top:60px;">
+        <h2 class="section-title">🌈 ركن الإبداع المتمايز</h2>
+        <div class="card-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="quiz-container" style="border: 2px solid #fbbf24; background: #fffbeb;">
+                <h3><span class="tag-gifted">للعبقريات</span> مستشارة الأمن</h3>
+                <div id="gifted-quiz"></div>
+                <button onclick="checkGifted()" style="background: #b45309;">تحليل الإجابات</button>
+                <div id="gifted-fb" class="feedback"></div>
+            </div>
+            <div class="quiz-container" style="border: 2px solid #f87171; background: #fef2f2;">
+                <h3><span class="tag-support">للزهور</span> الدرع البسيط</h3>
+                <div id="support-quiz"></div>
+                <button onclick="checkSupport()" style="background: #b91c1c;">تصحيح المسار</button>
+                <div id="support-fb" class="feedback"></div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+    <h3 id="modal-title" style="color: var(--secondary); font-size: 1.5rem; margin-bottom: 15px;"></h3>
+    <p id="modal-text" style="line-height: 1.8; font-size: 1.1rem; color: #475569;"></p>
+    <button onclick="closeModal()" style="width: 100%; margin-top: 20px;">تم الاستيعاب ✅</button>
+</div>
+
+<script>
+    // وظيفة تبديل عرض الإجابات التحليلية في نشاط 6
+    function toggleAnalysis(id) {
+        const ans = document.getElementById('ans-' + id);
+        if (ans.style.display === 'block') {
+            ans.style.display = 'none';
+        } else {
+            ans.style.display = 'block';
+        }
+    }
+
+    // تهيئة نشاط 6 (السحب والإفلات)
+    const draggables = document.querySelectorAll('.draggable-risk');
+    const dropTarget = document.getElementById('drop-target');
+    const cloudEmoji = document.getElementById('cloud-emoji');
+    const riskStatus = document.getElementById('risk-status');
+    const act6FB = document.getElementById('act6-final-fb');
+    let appliedRisks = new Set();
+
+    draggables.forEach(draggable => {
+        draggable.addEventListener('dragstart', () => {
+            draggable.classList.add('dragging');
+        });
+
+        draggable.addEventListener('dragend', () => {
+            draggable.classList.remove('dragging');
+        });
+    });
+
+    dropTarget.addEventListener('dragover', e => {
+        e.preventDefault();
+        dropTarget.classList.add('drag-over');
+    });
+
+    dropTarget.addEventListener('dragleave', () => {
+        dropTarget.classList.remove('drag-over');
+    });
+
+    dropTarget.addEventListener('drop', e => {
+        e.preventDefault();
+        dropTarget.classList.remove('drag-over');
+        const draggable = document.querySelector('.dragging');
+        if (!draggable) return;
+        const riskName = draggable.getAttribute('data-risk');
+
+        if (!appliedRisks.has(riskName)) {
+            appliedRisks.add(riskName);
+            draggable.style.visibility = 'hidden';
+            
+            dropTarget.classList.add('attacked');
+            cloudEmoji.innerText = '😨';
+            setTimeout(() => {
+                dropTarget.classList.remove('attacked');
+                cloudEmoji.innerText = appliedRisks.size === 5 ? '💀' : '😨';
+            }, 500);
+
+            riskStatus.innerText = `المخاطر المطبقة: ${appliedRisks.size} / 5`;
+
+            if (appliedRisks.size === 5) {
+                act6FB.innerText = "لقد نجح الهجوم! الحساب الآن مُدمر تماماً. تذكري يا بطلة مدرسة خولة بنت حكيم أن هذه هي المخاطر الحقيقية للاختراق (ص 109). انظري لنتائج التحقيقات أدناه لتعرفي كيف تحمين نفسك!";
+                act6FB.className = "feedback incorrect";
+            }
+        }
+    });
+
+    function resetActivity6() {
+        appliedRisks.clear();
+        draggables.forEach(d => d.style.visibility = 'visible');
+        cloudEmoji.innerText = '👤';
+        riskStatus.innerText = `المخاطر المطبقة: 0 / 5`;
+        act6FB.style.display = 'none';
+        dropTarget.classList.remove('attacked');
+        // إغلاق الإجابات التحليلية عند إعادة التعيين
+        document.querySelectorAll('.analysis-a').forEach(a => a.style.display = 'none');
+    }
+
+    // بقية وظائف الصفحة
+    function activateShield() {
+        alert('تم تفعيل أنظمة الدفاع! تفضلي باستكشاف البطاقات أدناه لبدء المهمة.');
+    }
+
+    function showInfo(title, text) {
+        document.getElementById('modal-title').innerText = title;
+        document.getElementById('modal-text').innerText = text;
+        const modal = document.getElementById('modal');
+        const overlay = document.getElementById('overlay');
+        modal.style.display = 'block';
+        overlay.style.display = 'block';
+        setTimeout(() => modal.classList.add('active'), 10);
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('modal');
+        modal.classList.remove('active');
+        setTimeout(() => {
+            modal.style.display = 'none';
+            document.getElementById('overlay').style.display = 'none';
+        }, 400);
+    }
+
+    function checkFormative(num, ans) {
+        const fb = document.getElementById('formative-fb-' + num);
+        if ((num === 1 && ans === 'المبرمجين') || (num === 2 && ans === 'DoS')) {
+            fb.innerText = "أحسنتِ يا بطلة! إجابتكِ تدل على تركيز عالٍ.";
+            fb.className = "feedback correct";
+        } else {
+            fb.innerText = "حاولي مجدداً، الحل موجود في بطاقة أمن التطبيقات!";
+            fb.className = "feedback incorrect";
+        }
+    }
+
+    const finalQuestions = [
+        { q: "الهدف من أمن الحوسبة السحابية هو حماية الأنظمة والبيانات من التهديدات.", a: "صح" },
+        { q: "إدارة الهوية تعني تقييد الوصول للبيانات لغير المصرح لهم.", a: "خطأ" },
+        { q: "حماية الخصوصية تشمل توفير سياسات حفظ حقوق المستخدم عند استخدام بياناته.", a: "صح" },
+        { q: "يتم رفع مستوى أمن التطبيقات من قبل المستخدمين العاديين.", a: "خطأ" },
+        { q: "فقدان البيانات (Data Loss) قد يحدث بسبب أخطاء من مزود الخدمة.", a: "صح" },
+        { q: "هجمات حجب الخدمة (DoS) تهدف إلى تسريع الوصول للسحابة.", a: "خطأ" },
+        { q: "أخطار موظفي الخدمة (Malicious Insiders) تشمل تسريب بيانات المستخدمين.", a: "صح" },
+        { q: "التطبيقات غير الآمنة تستغل واجهة برمجة التطبيقات (APIs).", a: "صح" },
+        { q: "كفاءة السحابة لا تعتمد على مدى توفر عناصر الأمن فيها.", a: "خطأ" },
+        { q: "إرسال هجمات عن طريق أجهزة مصابة يسمى هجوم حجب الخدمة (DoS).", a: "صح" },
+        { q: "تعديل البيانات أو حذفها من قبل مخترق يعتبر من مخاطر الحوسبة.", a: "صح" },
+        { q: "إدارة الهوية تتحقق من صحة هوية المستخدم عند تسجيل الدخول.", a: "صح" },
+        { q: "فقدان البيانات يؤدي إلى تبعات مالية وقانونية.", a: "صح" },
+        { q: "حماية البيانات تعني فقط حماية الأجهزة الملموسة (Hardware).", a: "خطأ" },
+        { q: "أمن التطبيقات يمنع اختراق السحابة من خلال سد ثغرات البرمجة.", a: "صح" }
+    ];
+
+    const quizArea = document.getElementById('final-quiz');
+    finalQuestions.forEach((q, i) => {
+        quizArea.innerHTML += `
+            <div class="question-box">
+                <p><strong>س${i+1}:</strong> ${q.q}</p>
+                <div style="display: flex; gap: 20px; margin-top: 10px;">
+                    <label style="cursor:pointer"><input type="radio" name="q${i}" value="صح"> صح</label>
+                    <label style="cursor:pointer"><input type="radio" name="q${i}" value="خطأ"> خطأ</label>
+                </div>
+                <div id="fb-final-${i}" class="feedback"></div>
+            </div>
+        `;
+    });
+
+    function submitFinalQuiz() {
+        let score = 0;
+        finalQuestions.forEach((q, i) => {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            const fb = document.getElementById(`fb-final-${i}`);
+            if (selected) {
+                if (selected.value === q.a) { score++; fb.innerText = "أصبتِ! ✅"; fb.className = "feedback correct"; }
+                else { fb.innerText = "خطأ ❌ الإجابة الصحيحة هي: " + q.a; fb.className = "feedback incorrect"; }
+            } else { fb.innerText = "الرجاء تحديد إجابة ⚠️"; fb.className = "feedback incorrect"; }
+        });
+        const scoreArea = document.getElementById('final-score-area');
+        scoreArea.innerText = "تقرير الأمان: لقد نجحتِ في صد " + score + " تهديداً من أصل 15";
+        scoreArea.classList.remove('hidden');
+        window.scrollTo({ top: scoreArea.offsetTop - 100, behavior: 'smooth' });
+    }
+
+    const giftedQs = [{ q: "لماذا يعتبر الموظف الداخلي أخطر من المخترق الخارجي؟", a: "الصلاحيات" }, { q: "ما هو العنصر المسؤول عن 'حارس البوابة'؟", a: "إدارة الهوية" }];
+    const giftedArea = document.getElementById('gifted-quiz');
+    giftedQs.forEach((q, i) => { giftedArea.innerHTML += `<p style="font-size:0.9rem; margin-bottom:5px;">س${i+1}: ${q.q}</p><input type="text" id="g-ans-${i}" style="width:100%; margin-bottom:10px; padding:8px; border-radius:8px; border:1px solid #ccc;">`; });
+
+    const supportQs = [{ q: "هل فقدان البيانات يسبب خسائر مالية؟", a: "صح" }, { q: "هل المخترق يهدف لحذف البيانات؟", a: "صح" }];
+    const supportArea = document.getElementById('support-quiz');
+    supportQs.forEach((q, i) => { supportArea.innerHTML += `<p style="font-size:0.9rem; margin-bottom:5px;">س${i+1}: ${q.q}</p><select id="s-ans-${i}" style="width:100%; margin-bottom:10px; padding:8px; border-radius:8px;"><option value="">اختر..</option><option value="صح">صح</option><option value="خطأ">خطأ</option></select>`; });
+
+    function checkGifted() { document.getElementById('gifted-fb').innerText = "تم استلام تحليلاتكِ الذكية! أنتِ فخر لمدرسة خولة بنت حكيم."; document.getElementById('gifted-fb').className = "feedback correct"; }
+    function checkSupport() { document.getElementById('support-fb').innerText = "أحسنتِ يا زهرة! لقد عززتِ درعكِ البسيط بنجاح."; document.getElementById('support-fb').className = "feedback correct"; }
+</script>
+
+</body>
+</html>
